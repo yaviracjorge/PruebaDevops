@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: devops_postgres
+    environment:
+      POSTGRES_DB: tienda_db
+      POSTGRES_USER: devops_user
+      POSTGRES_PASSWORD: devops_password_2026
+    volumes:
+      - postgres_data_nuevo:/var/lib/postgresql/data  # <--- Cambiamos el nombre aquí
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devops_user -d tienda_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: devops_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@devops.com
+      PGADMIN_DEFAULT_PASSWORD: adminpassword
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+  web:
+    build: .
+    container_name: devops_flask_app
+    ports:
+      - "5000:5000"
+    environment:
+      APP_NAME: "Sistema de Inventario DevOps"
+      DB_HOST: db
+      DB_NAME: tienda_db
+      DB_USER: devops_user
+      DB_PASSWORD: devops_password_2026
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data_nuevo:  # <--- Y cambiamos el nombre aquí abajo también
