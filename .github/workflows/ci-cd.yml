@@ -1,0 +1,45 @@
+name: Build and Push to GHCR
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Leer versión de la aplicación
+        id: get_version
+        run: |
+          VERSION=$(cat VERSION)
+          echo "APP_VERSION=$VERSION" >> $GITHUB_OUTPUT
+          # Convertir el nombre del repositorio a minúsculas (GHCR requiere minúsculas)
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "REPO_LOWER=$REPO_LOWER" >> $GITHUB_OUTPUT
+
+      - name: Iniciar sesión en GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir y publicar imagen Docker
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.get_version.outputs.REPO_LOWER }}:latest
+            ${{ env.REGISTRY }}/${{ steps.get_version.outputs.REPO_LOWER }}:${{ steps.get_version.outputs.APP_VERSION }}
