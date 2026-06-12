@@ -12,7 +12,7 @@ try:
     with open("VERSION", "r") as f:
         APP_VERSION = f.read().strip()
 except FileNotFoundError:
-    APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+    APP_VERSION = os.getenv("APP_VERSION", "3.0.0")
 
 DB_HOST = os.getenv("DB_HOST", "db")
 DB_NAME = os.getenv("DB_NAME", "postgres")
